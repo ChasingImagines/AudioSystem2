@@ -47,6 +47,15 @@ namespace Yasin.AudioSystem2
             return player != null ? player.StartSound(sound, position, target) : default;
         }
 
+        public static void StopSounds(float fade)
+        {
+            foreach (Voice voice in ActiveVoices)
+            {
+                if (!voice.IsMusic)
+                    voice.Stop(fade);
+            }
+        }
+
         public static void PlayMusic(Sound sound, float fade)
         {
             if (sound == null)

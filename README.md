@@ -33,7 +33,7 @@ The package takes care of the rest: it reuses audio sources, never plays the sam
 In the Package Manager choose **Add package from git URL…** and enter:
 
 ```
-https://github.com/ChasingImagines/AudioSystem2.git#1.0.0
+https://github.com/ChasingImagines/AudioSystem2.git#1.1.0
 ```
 
 Declared for Unity 2022.3 and newer. Tested with Unity 6000.3.
@@ -81,6 +81,13 @@ engine.Play(transform).SetPitch(1.2f).SetVolume(0.5f);
 ```
 
 A `Playback` stays safe to use after its sound has ended; its calls then do nothing.
+
+Sounds continue when the scene changes. To end them all, for example when returning to the main menu:
+
+```csharp
+Sound.StopAll();          // everything except music
+Sound.StopAll(fade: 1f);
+```
 
 If a followed object is destroyed or deactivated, a loop fades out and any other sound finishes where it is.
 
@@ -185,7 +192,7 @@ This is a rewrite of [AudioSystem](https://github.com/ChasingImagines/AudioSyste
 | Finding problems | – | Window that states why a sound was not heard |
 | Bulk editing | – | CSV and command line |
 
-Only the first version has: Audio Random Containers, pausing a single sound, music from a clip without an asset, and stopping all sounds with one call.
+Only the first version has: Audio Random Containers, pausing a single sound, and music from a clip without an asset.
 
 ### In code
 
@@ -196,6 +203,7 @@ Only the first version has: Audio Random Containers, pausing a single sound, mus
 | `PlayUI()` | `Play()` |
 | `handle.Follow(target)` | `Play(target)` |
 | `PlayMusic`, `StopMusic` | `Music.Play`, `Music.Stop` |
+| `StopAllSounds()` | `Sound.StopAll()` |
 | `SetMasterVolume`, `SetSFXVolume`, `SetMusicVolume` | `AudioVolume.Master`, `Effects`, `Music` |
 
 ### Performance

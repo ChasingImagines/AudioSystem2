@@ -33,7 +33,7 @@ Gerisini paket halleder: ses kaynaklarını yeniden kullanır, aynı varyasyonu 
 Package Manager'da **Add package from git URL…** seçip şunu girin:
 
 ```
-https://github.com/ChasingImagines/AudioSystem2.git#1.0.0
+https://github.com/ChasingImagines/AudioSystem2.git#1.1.0
 ```
 
 Unity 2022.3 ve sonrası için tanımlıdır. Unity 6000.3 ile test edildi.
@@ -81,6 +81,13 @@ engine.Play(transform).SetPitch(1.2f).SetVolume(0.5f);
 ```
 
 Ses bittikten sonra da `Playback` kullanmak güvenlidir; çağrılar hiçbir şey yapmaz.
+
+Sesler sahne değişince kesilmez. Örneğin ana menüye dönerken hepsini susturmak için:
+
+```csharp
+Sound.StopAll();          // müzik dışında her şey
+Sound.StopAll(fade: 1f);
+```
 
 Takip edilen nesne yok edilir ya da kapatılırsa döngüdeki ses kısılarak durur, diğer sesler olduğu yerde tamamlanır.
 
@@ -185,7 +192,7 @@ Bu, [AudioSystem](https://github.com/ChasingImagines/AudioSystem) paketinin kend
 | Sorun bulma | – | Sesin neden duyulmadığını yazan pencere |
 | Toplu düzenleme | – | CSV ve komut satırı |
 
-Yalnızca ilk sürümde olanlar: Audio Random Container, tek bir sesi duraklatma, asset'i olmayan bir klibi müzik olarak çalma ve bütün sesleri tek çağrıyla durdurma.
+Yalnızca ilk sürümde olanlar: Audio Random Container, tek bir sesi duraklatma ve asset'i olmayan bir klibi müzik olarak çalma.
 
 ### Kodda
 
@@ -196,6 +203,7 @@ Yalnızca ilk sürümde olanlar: Audio Random Container, tek bir sesi duraklatma
 | `PlayUI()` | `Play()` |
 | `handle.Follow(target)` | `Play(target)` |
 | `PlayMusic`, `StopMusic` | `Music.Play`, `Music.Stop` |
+| `StopAllSounds()` | `Sound.StopAll()` |
 | `SetMasterVolume`, `SetSFXVolume`, `SetMusicVolume` | `AudioVolume.Master`, `Effects`, `Music` |
 
 ### Performans

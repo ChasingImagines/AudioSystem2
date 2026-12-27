@@ -62,6 +62,7 @@ public void TakeDamage() => hit.Play(transform.position);
 - Reference sounds through serialized fields. There is no lookup by name at runtime.
 - Do not add an `AudioSource`, a pool, a cooldown or random clip selection; the package does that.
 - Music: `Music.Play(sound, fade)` and `Music.Stop(fade)`.
+- Sounds continue when the scene changes. `Sound.StopAll(fade)` ends all of them except music.
 - Volumes from 0 to 1: `AudioVolume.Master`, `Effects`, `Music`. They are not saved.
 - Pause with `AudioListener.pause`. Music and groups with *Play While Paused* continue.
 - Playing an unassigned sound throws. If a sound is optional, check it for null first.

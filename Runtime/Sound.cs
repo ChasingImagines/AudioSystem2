@@ -43,6 +43,9 @@ namespace Yasin.AudioSystem2
             ? SoundPlayer.Play(this, target.position, target)
             : throw new System.ArgumentNullException(nameof(target));
 
+        /// <summary>Stops every sound except music, for example when returning to the main menu.</summary>
+        public static void StopAll(float fade = 0f) => SoundPlayer.StopSounds(fade);
+
         private SoundSettings Pick(SoundOverrides setting) =>
             group == null || (overrides & setting) != 0 ? settings : group.settings;
 

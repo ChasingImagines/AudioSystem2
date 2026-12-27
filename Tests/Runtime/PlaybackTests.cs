@@ -320,6 +320,35 @@ namespace Yasin.AudioSystem2.Tests
         }
 
         [UnityTest]
+        public IEnumerator StopAll_StopsEverythingExceptMusic([Values(0f, 0.2f)] float fade)
+        {
+            Sound music = Create();
+            Music.Play(music, 0f);
+            Playback loop = Create(loop: true).Play();
+            Playback positioned = Create().Play(Vector3.forward);
+
+            Sound.StopAll(fade);
+            Assert.That(loop.IsPlaying || positioned.IsPlaying, Is.False);
+            yield return Wait(0.5f);
+            Assert.That(Voices.Single().Sound, Is.SameAs(music));
+            Assert.That(Music.Current, Is.SameAs(music));
+
+            Assert.That(Create().Play().IsPlaying, "New sounds can start afterwards");
+        }
+
+        [UnityTest]
+        public IEnumerator StopAll_WhilePaused_LeavesNothingToContinue()
+        {
+            Create(loop: true).Play();
+            AudioListener.pause = true;
+            yield return null;
+            Sound.StopAll(1f);
+            AudioListener.pause = false;
+            yield return Wait(0.2f);
+            Assert.That(Voices, Is.Empty);
+        }
+
+        [UnityTest]
         public IEnumerator UnloadedSound_EndsQuietly()
         {
             Sound sound = Create(loop: true);

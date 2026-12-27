@@ -1,6 +1,6 @@
 {
   "name": "com.yasin.audiosystem2",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "displayName": "AudioSystem 2",
   "description": "Sounds as assets. Drag one onto a field and play it. No registry, no string ids, no scene setup, and a window that tells why a sound was not heard.",
   "unity": "2022.3",
