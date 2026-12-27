@@ -2,40 +2,66 @@
 
 [English](README.md)
 
-Unity için asset olarak sesler: alana sürükle, çal.
+Unity oyunları için ses ve müzik. Sesi bir kez asset olarak hazırlayın, Inspector'dan seçin, tek satırla çalın.
 
-![Beş ses klibi bir ses grubuna bırakılınca varyasyonlarıyla footstep ve hit adında iki ses oluşuyor](Documentation~/images/create-sounds.gif)
+![Player bileşeninin iki alanına listeden ve arayarak Combat/Hit ve Player/Footstep sesleri seçiliyor](Documentation~/images/select-sound.gif)
 
-Kod sesin **ne zaman ve nerede** çalacağını, asset ise **nasıl duyulacağını** söyler. Ses seviyesini değiştirmek, varyasyon eklemek ya da sesin daha uzaktan duyulmasını sağlamak için koda dokunulmaz.
+## Nedir?
 
-- **Kurulum yok.** Kayıt listesi, metin kimlikleri, yönetici nesne ya da `Resources` klasörü gerekmez. Ses, sıradan bir asset referansıdır.
-- **İki kavram.** `Sound` ve seslerin ortak ayarlarını tutan `SoundGroup`.
-- **Varsayılanlar iş görür.** Aynı varyasyon üst üste çalmaz, aynı sesten onlarcası üst üste binmez, ses kaynakları havuzdan gelir.
-- **Kendini açıklar.** Bir sesin neden duyulmadığını gösteren penceresi vardır.
+Unity'de bir ses genellikle onu çalan her script'in içinde klipler, ses seviyesi ve rastgele seçim kodu olarak dağılır. Sesi ayarlamak için bu yerlerin hepsini bulmak gerekir. Burada script yalnızca **ne zaman ve nerede** der, **nasıl duyulacağına** asset karar verir:
+
+```csharp
+// Paket olmadan, her script'te
+[SerializeField] private AudioClip[] hitClips;
+[SerializeField] private float hitVolume = 0.8f;
+AudioSource.PlayClipAtPoint(hitClips[Random.Range(0, hitClips.Length)], transform.position, hitVolume);
+
+// Paketle
+[SerializeField] private Sound hit;
+hit.Play(transform.position);
+```
+
+Bilmeniz gereken yalnızca iki şey var:
+
+- **Sound**, duyduğunuz tek bir sestir, örneğin `Hit`. Kliplerini, ses seviyesini, pitch değerini ve döngü olup olmadığını tutar.
+- **Sound Group**, `Combat` gibi ilgili sesleri ve ortak ayarlarını içeren asset'tir.
+
+Gerisini paket halleder: ses kaynaklarını yeniden kullanır, aynı varyasyonu üst üste çalmaz, kalabalık bir düşman grubunun aynı sesi yirmi kez birden çalmasını önler ve [bir sesin neden duyulmadığını](#ses-neden-duyulmadı) gösterir. Sahneye koyulacak bir yönetici nesne ya da seslerin kaydedileceği bir liste yoktur.
 
 ## Kurulum
 
-Package Manager'da **Add package from disk…** ile `package.json` dosyasını seçin ya da depoyu **Add package from git URL…** ile ekleyin.
+Package Manager'da **Add package from git URL…** seçip şunu girin:
+
+```
+https://github.com/ChasingImagines/AudioSystem2.git#1.0.0
+```
 
 Unity 2022.3 ve sonrası için tanımlıdır. Unity 6000.3 ile test edildi.
 
-## Hızlı başlangıç
+## Nasıl kullanılır?
 
-1. **Create > AudioSystem 2 > Sound Group** ile bir grup oluşturun.
-2. Ses kliplerini üzerine bırakın. `hit_01`, `hit_02` gibi numaralı klipler, varyasyonları olan tek bir ses olur.
-3. Sesi bir alana atayıp çalın. Alanın yanındaki **+** düğmesi de sizin için ses oluşturabilir.
+**1. Sesleri oluşturun.** **Create > AudioSystem 2 > Sound Group** ile bir grup oluşturup ses kliplerini üzerine bırakın. `hit_01`, `hit_02` gibi numaralı klipler, varyasyonları olan tek bir ses olur.
+
+![Beş ses klibi bir ses grubuna bırakılınca varyasyonlarıyla footstep ve hit adında iki ses oluşuyor](Documentation~/images/create-sounds.gif)
+
+**2. Kodda alan açıp sesi çalın.**
 
 ```csharp
 using UnityEngine;
 using Yasin.AudioSystem2;
 
-public class Enemy : MonoBehaviour
+public class Player : MonoBehaviour
 {
     [SerializeField] private Sound hit;
+    [SerializeField] private Sound footstep;
 
     public void TakeDamage() => hit.Play(transform.position);
 }
 ```
+
+**3. Sesi Inspector'dan seçin.** Alana tıklayıp listeden seçin ya da yazarak arayın; en üstteki GIF bunu gösterir. Yanındaki düğmeler sesi dinletir (**▶**), asset'ini gösterir (**⊙**) ve yeni ses oluşturur (**+**). Alana ses klibi de bırakabilirsiniz.
+
+**4. İstediğiniz zaman ayarlayın.** Grubu seçip ses seviyesini, menzili ya da klipleri değiştirin. Kod değişmez, oyun çalışırken de ayarlanabilir.
 
 ## Ses çalma
 
@@ -141,9 +167,27 @@ unity command audiosystem monitor
 - Engel arkasında boğulma, uyarlanan müzik ve ritme eşitleme yoktur. Bunlar gerekiyorsa FMOD ya da Wwise kullanın.
 - References için varsayılan *Force Text* asset biçimi gerekir.
 
-## AudioSystem'den geçiş
+## İlk AudioSystem'den farkları
 
-Bu, kendi namespace'i ve asset biçimi olan yeni bir pakettir. İkisi yan yana kurulabilir; otomatik dönüştürme yoktur.
+Bu, [AudioSystem](https://github.com/ChasingImagines/AudioSystem) paketinin kendi namespace'i ve asset biçimiyle baştan yazılmış halidir. İkisi yan yana kurulabilir; otomatik dönüştürme yoktur.
+
+| | AudioSystem | AudioSystem 2 |
+|---|---|---|
+| Ses nedir? | Katalogdaki bir kayıt, `AudioKey` ile bulunur | Doğrudan referans verilen bir asset |
+| Proje kurulumu | Bütün katalogları listeleyen, baştan yüklenen bir registry | Yok |
+| Yüklenen klipler | Açılışta bütün seslerinki | Yalnızca referans verilen seslerinki |
+| Varyasyon | Audio Random Container (Unity 6) | Sesin içinde birden çok klip, üst üste aynısı çalmaz |
+| Ortak ayarlar | Yalnızca mixer grubu | Grupta; ses yalnızca farklı olanı değiştirir |
+| Uzaklık | Azalır ama tamamen susmaz | Menzilin sonunda susar |
+| Sınıra ulaşınca | Yeni ses reddedilir | Yeni ses çalar, en eskisi kesilir |
+| Takip edilen nesne yok olunca | Döngü çalmayı sürdürür | Döngü kısılarak durur |
+| Ses seviyesi ayarları | Audio Mixer gerektirir | Mixer olmadan çalışır |
+| Sorun bulma | – | Sesin neden duyulmadığını yazan pencere |
+| Toplu düzenleme | – | CSV ve komut satırı |
+
+Yalnızca ilk sürümde olanlar: Audio Random Container, tek bir sesi duraklatma, asset'i olmayan bir klibi müzik olarak çalma ve bütün sesleri tek çağrıyla durdurma.
+
+### Kodda
 
 | AudioSystem | AudioSystem 2 |
 |---|---|
@@ -154,9 +198,19 @@ Bu, kendi namespace'i ve asset biçimi olan yeni bir pakettir. İkisi yan yana k
 | `PlayMusic`, `StopMusic` | `Music.Play`, `Music.Stop` |
 | `SetMasterVolume`, `SetSFXVolume`, `SetMusicVolume` | `AudioVolume.Master`, `Effects`, `Music` |
 
-- Güncel tutulacak bir kayıt listesi ya da katalog yoktur; bir sesi kullanmak diğerlerinin kliplerini yüklemez.
-- Sınıra ulaşılınca yeni ses çalar ve en eskisi kesilir; önceden yeni ses reddediliyordu.
-- Sesler menzillerinin sonunda tamamen susar.
+### Performans
+
+| | AudioSystem | AudioSystem 2 |
+|---|---|---|
+| Ses başlatma | 9,3 µs | 4,6 µs |
+| Cooldown nedeniyle reddedilen istek | 0,65 µs | 0,11 µs |
+| Çalan bir sesin güncellenmesi, kare başına | 0,06 µs | 0,25 µs |
+| Ses başına ayrılan bellek | 0 | 0 |
+| Projede 100 klip varken ve 3'ü kullanılırken açılışta yüklenen `AudioClip` | 100 | 3 |
+
+Güncelleme daha pahalıdır, çünkü ses seviyeleri, geçişler ve ayarlar her karede uygulanır; ses çalarken ayar yapabilmenizi sağlayan da budur. 24 ses çalarken kare başına yaklaşık 0,006 ms tutar.
+
+Linux build, Mono, Unity 6000.3, Ryzen 5 4600H, aynı anda 24 ses, projede 100 ses. Medyan değerler, üç çalıştırmanın ortalaması.
 
 ## Lisans
 

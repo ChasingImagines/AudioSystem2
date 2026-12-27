@@ -2,40 +2,66 @@
 
 [Türkçe](README.tr.md)
 
-Sounds as assets for Unity: drag one onto a field and play it.
+Sounds and music for Unity games. Make a sound once as an asset, choose it in the Inspector, play it with one line.
 
-![Dropping five audio clips onto a sound group creates two sounds, footstep and hit, with their variations](Documentation~/images/create-sounds.gif)
+![Choosing the sounds Combat/Hit and Player/Footstep for two fields of a Player component, from the list and by searching](Documentation~/images/select-sound.gif)
 
-The code says **when and where** a sound plays, the asset says **how it sounds**. Changing the volume, adding a variation or making a sound carry further never touches code.
+## What is it?
 
-- **No setup.** No registry, string ids, manager object or `Resources` folder. A sound is an ordinary asset reference.
-- **Two concepts.** A `Sound`, and a `SoundGroup` with the settings its sounds share.
-- **Sensible by default.** Variations never repeat in a row, a crowd of the same sound cannot pile up, and voices are pooled.
-- **Explains itself.** A window shows why a sound was not heard.
+In Unity, a sound usually ends up as clips, a volume and a random pick inside every script that plays it. Adjusting it means finding all of those places. Here the script only says **when and where**; the asset decides **how it sounds**:
+
+```csharp
+// Without the package, in every script
+[SerializeField] private AudioClip[] hitClips;
+[SerializeField] private float hitVolume = 0.8f;
+AudioSource.PlayClipAtPoint(hitClips[Random.Range(0, hitClips.Length)], transform.position, hitVolume);
+
+// With it
+[SerializeField] private Sound hit;
+hit.Play(transform.position);
+```
+
+There are only two things to know:
+
+- A **Sound** is one thing you hear, such as `Hit`. It holds its clips, volume, pitch and whether it loops.
+- A **Sound Group** is an asset that contains related sounds, such as `Combat`, and the settings they share.
+
+The package takes care of the rest: it reuses audio sources, never plays the same variation twice in a row, keeps a crowd of enemies from playing the same sound twenty times at once, and shows [why a sound was not heard](#why-was-a-sound-not-heard). There is no manager object to place and no list to register sounds in.
 
 ## Installation
 
-In the Package Manager choose **Add package from disk…** and select `package.json`, or add the repository through **Add package from git URL…**.
+In the Package Manager choose **Add package from git URL…** and enter:
+
+```
+https://github.com/ChasingImagines/AudioSystem2.git#1.0.0
+```
 
 Declared for Unity 2022.3 and newer. Tested with Unity 6000.3.
 
-## Quick start
+## How to use it
 
-1. Create a group with **Create > AudioSystem 2 > Sound Group**.
-2. Drop audio clips onto it. Numbered clips such as `hit_01`, `hit_02` become one sound with variations.
-3. Reference a sound and play it. The **+** button next to the field can also create the sound for you.
+**1. Create the sounds.** Create a group with **Create > AudioSystem 2 > Sound Group** and drop audio clips onto it. Numbered clips such as `hit_01`, `hit_02` become one sound with variations.
+
+![Dropping five audio clips onto a sound group creates two sounds, footstep and hit, with their variations](Documentation~/images/create-sounds.gif)
+
+**2. Add a field and play it.**
 
 ```csharp
 using UnityEngine;
 using Yasin.AudioSystem2;
 
-public class Enemy : MonoBehaviour
+public class Player : MonoBehaviour
 {
     [SerializeField] private Sound hit;
+    [SerializeField] private Sound footstep;
 
     public void TakeDamage() => hit.Play(transform.position);
 }
 ```
+
+**3. Choose the sound in the Inspector.** Click the field and pick from the list or type to search, as shown at the top. The buttons next to it listen to the sound (**▶**), show its asset (**⊙**) and create a new sound (**+**). Audio clips can also be dropped onto the field.
+
+**4. Adjust it whenever you like.** Select the group and change the volume, range or clips. No code changes, and it works while the game runs.
 
 ## Playing sounds
 
@@ -141,9 +167,27 @@ unity command audiosystem monitor
 - No occlusion, adaptive music or beat synchronization. If you need those, use FMOD or Wwise.
 - References requires the default *Force Text* asset serialization.
 
-## Coming from AudioSystem
+## Differences from the first AudioSystem
 
-This is a new package with its own namespace and asset format. Both can be installed side by side; there is no automatic migration.
+This is a rewrite of [AudioSystem](https://github.com/ChasingImagines/AudioSystem) with its own namespace and asset format. Both can be installed side by side; there is no automatic migration.
+
+| | AudioSystem | AudioSystem 2 |
+|---|---|---|
+| A sound is | An entry in a catalog, found through an `AudioKey` | An asset, referenced directly |
+| Project setup | A registry lists every catalog and is preloaded | None |
+| Clips loaded | Those of every sound, at startup | Only those of sounds that are referenced |
+| Variations | An Audio Random Container (Unity 6) | Several clips in the sound, never the same twice in a row |
+| Shared settings | Only the mixer group | On the group; a sound replaces what differs |
+| Distance | Becomes quieter, never fully silent | Silent at the range |
+| At the limit | The new sound is refused | The new sound plays, the oldest is cut off |
+| Followed object destroyed | A loop keeps playing | A loop fades out |
+| Volume controls | Require an Audio Mixer | Work without one |
+| Finding problems | – | Window that states why a sound was not heard |
+| Bulk editing | – | CSV and command line |
+
+Only the first version has: Audio Random Containers, pausing a single sound, music from a clip without an asset, and stopping all sounds with one call.
+
+### In code
 
 | AudioSystem | AudioSystem 2 |
 |---|---|
@@ -154,9 +198,19 @@ This is a new package with its own namespace and asset format. Both can be insta
 | `PlayMusic`, `StopMusic` | `Music.Play`, `Music.Stop` |
 | `SetMasterVolume`, `SetSFXVolume`, `SetMusicVolume` | `AudioVolume.Master`, `Effects`, `Music` |
 
-- There is no registry or catalog to maintain, and using one sound does not load the clips of all others.
-- At the limit the newest sound plays and the oldest is cut off, not the other way around.
-- Sounds become silent at their range.
+### Performance
+
+| | AudioSystem | AudioSystem 2 |
+|---|---|---|
+| Start a sound | 9.3 µs | 4.6 µs |
+| Request refused by the cooldown | 0.65 µs | 0.11 µs |
+| Update of one playing sound, per frame | 0.06 µs | 0.25 µs |
+| Memory allocated per sound | 0 | 0 |
+| `AudioClip`s loaded at startup, with 100 in the project and 3 in use | 100 | 3 |
+
+The update costs more because volumes, fades and settings are applied every frame, which is what lets you adjust them while a sound plays. With 24 sounds playing it takes about 0.006 ms per frame.
+
+Linux player, Mono, Unity 6000.3, Ryzen 5 4600H, 24 sounds at once, 100 sounds in the project. Medians, averaged over three runs.
 
 ## License
 
