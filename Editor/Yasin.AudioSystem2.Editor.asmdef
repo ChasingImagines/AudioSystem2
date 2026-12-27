@@ -1,0 +1,7 @@
+{
+    "name": "Yasin.AudioSystem2.Editor",
+    "rootNamespace": "Yasin.AudioSystem2.Editor",
+    "references": ["Yasin.AudioSystem2"],
+    "includePlatforms": ["Editor"],
+    "autoReferenced": false
+}

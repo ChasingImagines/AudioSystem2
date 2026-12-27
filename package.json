@@ -1,0 +1,16 @@
+{
+  "name": "com.yasin.audiosystem2",
+  "version": "1.0.0",
+  "displayName": "AudioSystem 2",
+  "description": "Sounds as assets. Drag one onto a field and play it. No registry, no string ids, no scene setup, and a window that tells why a sound was not heard.",
+  "unity": "2022.3",
+  "license": "MIT",
+  "author": {
+    "name": "Yasin Öztürk",
+    "url": "https://github.com/ChasingImagines"
+  },
+  "keywords": ["audio", "sound", "music", "pooling", "scriptableobject"],
+  "dependencies": {
+    "com.unity.modules.audio": "1.0.0"
+  }
+}
